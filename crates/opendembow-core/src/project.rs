@@ -160,199 +160,37 @@ impl Project {
             .fold(0.0, f64::max)
     }
 
-    /// The "Purple Rain" intro loop and guitar solo as a starter song so that pressing
-    /// play makes sound immediately: Prince's actual progression — Bbadd9 - Gm7add11 -
-    /// F - Ebadd9, one chord per bar, twice — with the piano's broken-chord intro figure
-    /// (first track), a rhythm-guitar figure, chorus bass and a dry drum-machine beat,
-    /// and the opening phrases of the guitar solo (bends written as their target
-    /// pitches) on a saturated lead guitar.
+    /// Original dark dembow demo as the starter song (F minor, 94 bpm, 8 bars,
+    /// loops cleanly): Fm - Db - Ab - Eb, dry and tight, with a syncopated hook —
+    /// dembow drums first, sub bass locked to the kick, a pulsing night arpeggio
+    /// and a syncopated lead hook riding the dembow accents.
     pub fn demo(sr: f32) -> Self {
-        // The intro/verse loop voicings: Bbadd9 - Gm7add11 - F - Ebadd9.
-        let prog: [[u8; 4]; 4] = [
-            [46, 53, 58, 60], // Bbadd9:    Bb2 F3 Bb3 C4 (add9 = C)
-            [43, 53, 55, 60], // Gm7add11:  G2 F3 G3 C4 (11th = C)
-            [41, 48, 55, 57], // Fadd9:     F2 C3 G3 A3
-            [39, 46, 53, 55], // Ebadd9:    Eb2 Bb2 F3 G3
+        let chords: [[u8; 4]; 4] = [
+            [53, 56, 60, 65], // Fm: F3 Ab3 C4 F4
+            [49, 53, 56, 61], // Db: Db3 F3 Ab3 Db4
+            [56, 60, 63, 68], // Ab: Ab3 C4 Eb4 Ab4
+            [51, 55, 58, 63], // Eb: Eb3 G3 Bb3 Eb4
         ];
-        let roots = [34u8, 31, 29, 39]; // bass roots per bar: Bb1 G1 F1 Eb2
+        let roots: [u8; 4] = [29, 37, 32, 39]; // F1 Db2 Ab1 Eb2
 
-        // First track: the piano — broken-chord intro figure for the first loop,
-        // sustained chord tones under the solo for the second.
-        let mut keys = Vec::new();
-        for bar in 0..8usize {
-            let chord = prog[bar % 4];
-            let s = bar as f64 * 4.0;
-            if bar < 4 {
-                for (i, &idx) in [0usize, 1, 2, 3, 2, 1, 2, 3].iter().enumerate() {
-                    keys.push(Note {
-                        start: s + i as f64 * 0.5,
-                        len: 0.4,
-                        key: chord[idx],
-                        vel: if i % 2 == 0 { 0.75 } else { 0.55 },
-                    });
-                }
-            } else {
-                for &k in &chord {
-                    keys.push(Note {
-                        start: s,
-                        len: 3.8,
-                        key: k,
-                        vel: 0.6,
-                    });
-                }
-            }
-        }
-        let mut piano = Track::new("Grand Piano", TrackKind::Instrument(Instrument::Piano), 0);
-        piano.fx.reverb.on = true;
-        piano.fx.reverb.mix = 0.18;
-        piano.clips.push(Clip {
-            name: "Purple Rain Piano".into(),
-            start: 0.0,
-            len: 32.0,
-            kind: ClipKind::Midi(keys),
-        });
-
-        // Second track: the lead guitar solo — the opening phrases of Prince's solo
-        // over the two loops (string/fret positions from a solo transcription,
-        // bends written as the pitch they bend to). (start, len, key) in beats.
-        let guitar_line: [(f64, f64, u8); 39] = [
-            // loop 1, Bb bar: long Bb, then the short answers
-            (0.0, 1.8, 70),
-            (2.0, 0.9, 70),
-            // Gm bar: repeated answers, ending on the high bend
-            (4.0, 0.45, 70),
-            (4.5, 0.45, 65),
-            (5.0, 0.45, 70),
-            (5.5, 0.45, 65),
-            (6.0, 0.45, 70),
-            (6.5, 0.45, 65),
-            (7.0, 0.45, 70),
-            (7.5, 0.45, 87),
-            // F bar: the big bent F held, then hammered repeats
-            (8.0, 1.8, 89),
-            (10.0, 0.45, 89),
-            (10.5, 0.45, 89),
-            (11.0, 0.45, 89),
-            (11.5, 0.45, 86),
-            // Eb bar: bend-release figure over the top
-            (12.0, 0.9, 72),
-            (13.0, 0.45, 70),
-            (13.5, 0.45, 72),
-            (14.0, 0.45, 70),
-            (14.5, 0.45, 65),
-            (15.0, 0.45, 65),
-            (15.5, 0.45, 72),
-            // loop 2, Bb bar: the bent F released and restruck
-            (16.0, 1.8, 89),
-            (18.0, 0.9, 89),
-            // Gm bar
-            (20.0, 0.9, 89),
-            (22.0, 0.9, 89),
-            (23.0, 0.45, 72),
-            // F bar
-            (24.0, 0.45, 89),
-            (24.5, 0.45, 89),
-            (25.0, 0.45, 70),
-            (26.0, 0.45, 89),
-            (27.0, 0.45, 86),
-            // Eb bar: repeated bent Fs ringing out
-            (28.0, 0.45, 89),
-            (28.5, 0.45, 89),
-            (29.0, 0.45, 89),
-            (29.5, 0.45, 89),
-            (30.0, 0.45, 89),
-            (30.5, 0.45, 89),
-            (31.0, 0.9, 89),
-        ];
-        let guitar_notes: Vec<Note> = guitar_line
-            .iter()
-            .map(|&(start, len, key)| Note {
-                start,
-                len,
-                key,
-                vel: 0.85,
-            })
-            .collect();
-        let mut guitar = Track::new(
-            "Guitar Solo",
-            TrackKind::Instrument(Instrument::ShredGuitar),
-            1,
-        );
-        guitar.fx.reverb.on = true;
-        guitar.fx.reverb.mix = 0.3;
-        guitar.fx.reverb.size = 0.6;
-        guitar.fx.delay.on = true;
-        guitar.fx.delay.time = 388.0; // dotted 16th at 58 bpm
-        guitar.fx.delay.feedback = 0.35;
-        guitar.fx.delay.mix = 0.22;
-        guitar.clips.push(Clip {
-            name: "Purple Rain Guitar Solo".into(),
-            start: 0.0,
-            len: 32.0,
-            kind: ClipKind::Midi(guitar_notes),
-        });
-
-        // Third track: the rhythm guitar figure — clean chord hits on the beat and
-        // the off-beat eighths of the second half of each bar.
-        let mut rhythm_notes = Vec::new();
-        for bar in 0..8usize {
-            let chord = prog[bar % 4];
-            let s = bar as f64 * 4.0;
-            for (i, &off) in [0.0f64, 2.0, 2.5, 3.0, 3.5].iter().enumerate() {
-                rhythm_notes.push(Note {
-                    start: s + off,
-                    len: 0.35,
-                    key: chord[[0usize, 1, 2, 3, 2][i]] + 12,
-                    vel: 0.5,
-                });
-            }
-        }
-        let mut rhythm = Track::new(
-            "Rhythm Guitar",
-            TrackKind::Instrument(Instrument::ElectricGuitar),
-            2,
-        );
-        rhythm.fx.reverb.on = true;
-        rhythm.fx.reverb.mix = 0.15;
-        rhythm.clips.push(Clip {
-            name: "Rhythm Figure".into(),
-            start: 0.0,
-            len: 32.0,
-            kind: ClipKind::Midi(rhythm_notes),
-        });
-
-        // Chorus bass on the bar roots, and a dry 80s ballad beat
-        // (kick on 1 and 3, snare on 2 and 4, hats on the eighths) throughout.
-        let mut bass_notes = Vec::new();
-        for bar in 0..8usize {
-            let root = roots[bar % 4];
-            let s = bar as f64 * 4.0;
-            for off in [0.0, 2.0] {
-                bass_notes.push(Note {
-                    start: s + off,
-                    len: 1.8,
-                    key: root,
-                    vel: if off == 0.0 { 0.85 } else { 0.75 },
-                });
-            }
-        }
+        // Dembow: kick on every beat, snare on the 3-3-2 syncopation, hats on eighths.
         let mut beat = Vec::new();
         for bar in 0..8usize {
             let b0 = bar as f64 * 4.0;
-            for off in [0.0, 2.0] {
+            for i in 0..4 {
                 beat.push(Note {
-                    start: b0 + off,
+                    start: b0 + i as f64,
                     len: 0.2,
                     key: 36,
-                    vel: 0.95,
+                    vel: if i % 2 == 0 { 0.95 } else { 0.8 },
                 });
             }
-            for off in [1.0, 3.0] {
+            for off in [0.75, 1.5, 2.75, 3.5] {
                 beat.push(Note {
                     start: b0 + off,
-                    len: 0.2,
+                    len: 0.15,
                     key: 38,
-                    vel: 0.85,
+                    vel: 0.8,
                 });
             }
             for i in 0..8 {
@@ -360,46 +198,184 @@ impl Project {
                     start: b0 + i as f64 * 0.5,
                     len: 0.1,
                     key: 42,
-                    vel: if i % 2 == 0 { 0.55 } else { 0.35 },
+                    vel: if i % 2 == 0 { 0.5 } else { 0.3 },
                 });
+            }
+            // 16th hat fill leading into the next bar on odd bars
+            if bar % 2 == 1 {
+                for off in [3.25, 3.75] {
+                    beat.push(Note {
+                        start: b0 + off,
+                        len: 0.08,
+                        key: 42,
+                        vel: 0.35,
+                    });
+                }
             }
         }
         beat.push(Note {
             start: 0.0,
             len: 0.4,
             key: 49,
-            vel: 0.7,
-        }); // crash on the downbeat
+            vel: 0.6,
+        });
         beat.push(Note {
             start: 16.0,
             len: 0.4,
             key: 49,
-            vel: 0.6,
-        }); // and again as the second solo loop starts
-        let mut b = Track::new(
-            "Chorus Bass",
-            TrackKind::Instrument(Instrument::ChorusBass),
-            3,
-        );
-        b.clips.push(Clip {
-            name: "Bass".into(),
-            start: 0.0,
-            len: 32.0,
-            kind: ClipKind::Midi(bass_notes),
+            vel: 0.55,
         });
-        let mut drums = Track::new("LM-1 Kit", TrackKind::Instrument(Instrument::Lm1Kit), 4);
+        let mut drums = Track::new("Dembow Kit", TrackKind::Instrument(Instrument::Lm1Kit), 0);
+        drums.volume = 0.75;
         drums.clips.push(Clip {
-            name: "Beat".into(),
+            name: "Dembow".into(),
             start: 0.0,
             len: 32.0,
             kind: ClipKind::Midi(beat),
         });
 
+        // Bass: root locked on the kick, then pushing off the beat.
+        let mut bass_notes = Vec::new();
+        for bar in 0..8usize {
+            let root = roots[bar % 4];
+            let s = bar as f64 * 4.0;
+            let hits: [(f64, f64, f32); 4] = [(0.0, 1.0, 0.9), (1.5, 0.6, 0.7), (2.0, 0.7, 0.8), (3.5, 0.4, 0.65)];
+            for &(off, len, vel) in &hits {
+                bass_notes.push(Note {
+                    start: s + off,
+                    len,
+                    key: root,
+                    vel,
+                });
+            }
+        }
+        let mut bass = Track::new("Sub Bass", TrackKind::Instrument(Instrument::ChorusBass), 1);
+        bass.volume = 0.7;
+        bass.clips.push(Clip {
+            name: "Bass".into(),
+            start: 0.0,
+            len: 32.0,
+            kind: ClipKind::Midi(bass_notes),
+        });
+
+        // Synth-like arpeggio: constant eighths, short and pulsing (80s feel).
+        let pattern = [0usize, 1, 2, 3, 2, 1, 2, 3];
+        let mut arp = Vec::new();
+        for bar in 0..8usize {
+            let chord = chords[bar % 4];
+            let s = bar as f64 * 4.0;
+            for (i, &idx) in pattern.iter().enumerate() {
+                arp.push(Note {
+                    start: s + i as f64 * 0.5,
+                    len: 0.4,
+                    key: chord[idx],
+                    vel: if i % 2 == 0 { 0.5 } else { 0.35 },
+                });
+            }
+        }
+        let mut arpeggio = Track::new(
+            "Night Arp",
+            TrackKind::Instrument(Instrument::ElectricGuitar),
+            2,
+        );
+        arpeggio.volume = 0.45;
+        arpeggio.fx.reverb.on = true;
+        arpeggio.fx.reverb.mix = 0.08; // dry: no church
+        arpeggio.fx.reverb.size = 0.3;
+        arpeggio.fx.delay.on = true;
+        arpeggio.fx.delay.time = 479.0; // dotted eighth at 94 bpm
+        arpeggio.fx.delay.feedback = 0.3;
+        arpeggio.fx.delay.mix = 0.2;
+        arpeggio.clips.push(Clip {
+            name: "Arp".into(),
+            start: 0.0,
+            len: 32.0,
+            kind: ClipKind::Midi(arp),
+        });
+
+        // Lead hook: syncopated, riding the dembow accents. (start, len, key)
+        let line: &[(f64, f64, u8)] = &[
+            // Fm
+            (0.0, 0.5, 72),
+            (0.75, 0.5, 75),
+            (1.5, 1.0, 77),
+            (3.0, 0.5, 75),
+            // Db
+            (4.0, 0.5, 73),
+            (4.75, 0.5, 72),
+            (5.5, 1.0, 68),
+            (7.0, 0.5, 70),
+            // Ab
+            (8.0, 0.5, 72),
+            (8.75, 0.5, 75),
+            (9.5, 1.5, 80),
+            (11.5, 0.5, 77),
+            // Eb
+            (12.0, 0.5, 75),
+            (12.75, 0.5, 74),
+            (13.5, 1.0, 70),
+            (15.0, 0.5, 67),
+            // Fm, higher
+            (16.0, 0.5, 72),
+            (16.75, 0.5, 75),
+            (17.5, 1.0, 77),
+            (18.75, 0.5, 80),
+            (19.5, 0.5, 77),
+            // Db
+            (20.0, 0.5, 73),
+            (20.75, 0.5, 72),
+            (21.5, 1.0, 68),
+            (23.0, 0.5, 73),
+            // Ab
+            (24.0, 0.5, 72),
+            (24.75, 0.5, 75),
+            (25.5, 1.0, 80),
+            (27.0, 0.5, 77),
+            (27.5, 0.5, 75),
+            // Eb: falls and rests on the loop
+            (28.0, 1.0, 75),
+            (29.5, 0.5, 74),
+            (30.0, 2.0, 70),
+        ];
+        let lead_notes: Vec<Note> = line
+            .iter()
+            .map(|&(start, len, key)| Note {
+                start,
+                len,
+                key,
+                vel: 0.75,
+            })
+            .collect();
+        let mut lead = Track::new(
+            "Dark Lead",
+            TrackKind::Instrument(Instrument::ShredGuitar),
+            3,
+        );
+        lead.volume = 0.55;
+        lead.fx.reverb.on = true;
+        lead.fx.reverb.mix = 0.1;
+        lead.fx.reverb.size = 0.35;
+        lead.fx.delay.on = true;
+        lead.fx.delay.time = 479.0;
+        lead.fx.delay.feedback = 0.35;
+        lead.fx.delay.mix = 0.25;
+        lead.clips.push(Clip {
+            name: "Hook".into(),
+            start: 0.0,
+            len: 32.0,
+            kind: ClipKind::Midi(lead_notes),
+        });
+
         Project {
             sr,
-            bpm: 58.0,
-            tracks: vec![piano, guitar, rhythm, b, drums],
+            bpm: 94.0,
+            tracks: vec![drums, bass, arpeggio, lead],
             loop_region: None,
         }
+    }
+
+    /// Alias kept under the name of the original snippet this demo came from.
+    pub fn demo_dembow(sr: f32) -> Self {
+        Self::demo(sr)
     }
 }

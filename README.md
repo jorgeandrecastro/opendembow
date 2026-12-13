@@ -79,7 +79,7 @@ or `cargo test --workspace`.
 
 - **20 new synthesized instruments, psychedelic & Minneapolis style:** Phaser Rhodes and Wah Clavinet; Leslie Organ; Juno Chorus Pad, String Machine, Mellotron Strings and Reverse Pad; Mellotron Flute and OB Brass; Fuzz Guitar and Phaser Guitar; Shred Guitar, Moog Lead, Vocoder Lead, Theremin and Analog Arp; Octave Fuzz Bass, Slap Bass and Chorus Bass; and a **LinnDrum Kit** with a gated-reverb snare.
 - **14 more retro instruments:** Glass Piano and Glass Harmonica; Wah Guitar; Chorus Guitar (the singing ballad lead), Whistle Synth, Talkbox Guitar and Solo Violin; Pulse Bass and Pick Bass; Prophet Pad and Glass Choir; Horn Stabs and Orchestra Hit; and a dry **LM-1 Kit**. These bring the built-in instrument total to 92, with no samples required.
-- **New starter song:** the demo project is now the "Purple Rain" intro loop at 58 bpm — Prince's actual progression (Bbadd9-Gm7add11-F-Ebadd9, one chord per bar, twice) with the piano's broken-chord intro figure up front, a rhythm-guitar figure, Chorus Bass, an LM-1 beat, and the opening phrases of the guitar solo on a saturated lead guitar (reverb + dotted-16th delay).
+- **New starter song:** the demo project is now an original dark dembow piece at 94 bpm (Fm-Db-Ab-Eb, twice, loops cleanly) — dry dembow drums up front (3-3-2 syncopation), sub bass locked to the kick, a pulsing night arpeggio and a syncopated lead hook.
 
 ## What's new in 0.13
 
@@ -102,7 +102,7 @@ or `cargo test --workspace`.
 - **25 additional synthesized voices in 0.13**: eight piano variants and new sounds across Organs, Leads, Basses, Plucked, Pads & Strings, Mallets & Bells, and Brass & Winds.
 - **20 psychedelic & Minneapolis voices**: phaser Rhodes/guitar, Juno and Mellotron pads, fuzz and shred guitars, vocoder and theremin leads, slap and chorus basses, OB brass, and a gated LinnDrum Kit.
 - **14 retro voices**: glass piano/harmonica, wah and chorus guitars, whistle/talkbox/violin leads, pulse and pick basses, Prophet pad, glass choir, horn stabs, orchestra hit and a dry LM-1 Kit.
-- **"Purple Rain" starter song**: piano-first demo of the intro loop (58 bpm, Bbadd9-Gm7add11-F-Ebadd9) with rhythm guitar, bass, LM-1 beat and the guitar solo's opening phrases on a saturated lead.
+- **Dark dembow starter song**: original demo piece (94 bpm, Fm-Db-Ab-Eb) — dembow drums first, bass locked to the kick, pulsing arpeggio and a syncopated lead hook; it loops cleanly every 8 bars.
 - **Sample-accurate loops** (0.10): the loop runs inside the audio engine, so the playhead never leaves it while the loop is on.
 - **Master spectrum analyzer and dBFS meters** (0.9): see the whole mix in real time.
 - **Hideable panels and Focus mode** (0.9): instruments, piano roll & mixer and keyboard can be hidden; View menu, panel icons and shortcuts.
@@ -244,7 +244,7 @@ All six kits share this map, so a pattern keeps working when you swap kits. What
 | 46 | Guiro short | 54 / 55 | Triangle / cabasa |
 | 56 | Woodblock | 57 / 59 | Hand clap / tumba |
 
-The demo song is the "Purple Rain" intro loop and guitar solo, at 58 bpm: Prince's progression (Bbadd9-Gm7add11-F-Ebadd9, one chord per bar, twice), the **Grand Piano** (first track) on the broken-chord intro figure, a rhythm-guitar figure, **Chorus Bass** and an **LM-1 Kit** beat (kick on 1 and 3, snare on 2 and 4, hats on the eighths), and the solo's opening bent phrases — written as their target pitches — on a saturated lead guitar with reverb and dotted-16th delay.
+The demo song is an original dark dembow piece at 94 bpm: Fm-Db-Ab-Eb twice over, so the 8 bars loop cleanly. The **Dembow Kit** (LM-1 Kit, first track) drives the beat (kick on every beat, snare on the 3-3-2 accents, eighth-note hats with 16th fills), the **Sub Bass** locks its roots to the kick and pushes off the beat, the **Night Arp** (Electric Guitar) pulses constant eighths with a dotted-eighth delay, and the **Dark Lead** (Shred Guitar) rides the dembow accents with a syncopated hook.
 
 ## Editing shortcuts
 
