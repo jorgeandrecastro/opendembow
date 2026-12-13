@@ -77,7 +77,9 @@ or `cargo test --workspace`.
 
 ## What's new (unreleased)
 
-- **20 new synthesized instruments, psychedelic & Minneapolis style:** Phaser Rhodes and Wah Clavinet; Leslie Organ; Juno Chorus Pad, String Machine, Mellotron Strings and Reverse Pad; Mellotron Flute and OB Brass; Fuzz Guitar and Phaser Guitar; Shred Guitar, Moog Lead, Vocoder Lead, Theremin and Analog Arp; Octave Fuzz Bass, Slap Bass and Chorus Bass; and a **LinnDrum Kit** with a gated-reverb snare. These bring the built-in instrument total to 78, with no samples required.
+- **20 new synthesized instruments, psychedelic & Minneapolis style:** Phaser Rhodes and Wah Clavinet; Leslie Organ; Juno Chorus Pad, String Machine, Mellotron Strings and Reverse Pad; Mellotron Flute and OB Brass; Fuzz Guitar and Phaser Guitar; Shred Guitar, Moog Lead, Vocoder Lead, Theremin and Analog Arp; Octave Fuzz Bass, Slap Bass and Chorus Bass; and a **LinnDrum Kit** with a gated-reverb snare.
+- **14 more retro instruments:** Glass Piano and Glass Harmonica; Wah Guitar; Chorus Guitar (the singing ballad lead), Whistle Synth, Talkbox Guitar and Solo Violin; Pulse Bass and Pick Bass; Prophet Pad and Glass Choir; Horn Stabs and Orchestra Hit; and a dry **LM-1 Kit**. These bring the built-in instrument total to 92, with no samples required.
+- **New starter song:** the demo project is now the "Purple Rain" intro loop at 58 bpm — Prince's actual progression (Bbadd9-Gm7add11-F-Ebadd9, one chord per bar, twice) with the piano's broken-chord intro figure up front, a rhythm-guitar figure, Chorus Bass, an LM-1 beat, and the opening phrases of the guitar solo on a saturated lead guitar (reverb + dotted-16th delay).
 
 ## What's new in 0.13
 
@@ -96,9 +98,11 @@ or `cargo test --workspace`.
 
 ## Features
 
-- **78 built-in synthesized instruments** in 9 categories: Keys, Organs, Leads, Basses, Plucked, Pads & Strings, Mallets & Bells, Brass & Winds, Drums & Percussion.
+- **92 built-in synthesized instruments** in 9 categories: Keys, Organs, Leads, Basses, Plucked, Pads & Strings, Mallets & Bells, Brass & Winds, Drums & Percussion.
 - **25 additional synthesized voices in 0.13**: eight piano variants and new sounds across Organs, Leads, Basses, Plucked, Pads & Strings, Mallets & Bells, and Brass & Winds.
 - **20 psychedelic & Minneapolis voices**: phaser Rhodes/guitar, Juno and Mellotron pads, fuzz and shred guitars, vocoder and theremin leads, slap and chorus basses, OB brass, and a gated LinnDrum Kit.
+- **14 retro voices**: glass piano/harmonica, wah and chorus guitars, whistle/talkbox/violin leads, pulse and pick basses, Prophet pad, glass choir, horn stabs, orchestra hit and a dry LM-1 Kit.
+- **"Purple Rain" starter song**: piano-first demo of the intro loop (58 bpm, Bbadd9-Gm7add11-F-Ebadd9) with rhythm guitar, bass, LM-1 beat and the guitar solo's opening phrases on a saturated lead.
 - **Sample-accurate loops** (0.10): the loop runs inside the audio engine, so the playhead never leaves it while the loop is on.
 - **Master spectrum analyzer and dBFS meters** (0.9): see the whole mix in real time.
 - **Hideable panels and Focus mode** (0.9): instruments, piano roll & mixer and keyboard can be hidden; View menu, panel icons and shortcuts.
@@ -106,7 +110,7 @@ or `cargo test --workspace`.
 - **MIDI input** (0.7): plug in a MIDI keyboard or controller and pick it in Track > MIDI Input; it plays the selected track and records like the computer keyboard.
 - **Drum-focused piano roll** (0.13): drum tracks use a dedicated pad grid instead of piano keys, with each row named for its sound.
 - **Favourite instruments** (0.7): click the star on an instrument, then use the ★ Favourites filter in the browser; favourites are saved in `~/.opendembow_favorites`.
-- **Drums** (0.6): six kits - **Drum Kit**, **808 Kit**, **Trap Kit**, **Reggaeton Kit** (dembow), **LinnDrum Kit** (gated 80s snare) and **Latin Percussion** (congas, bongos, timbales, shakers).
+- **Drums** (0.6): seven kits - **Drum Kit**, **808 Kit**, **Trap Kit**, **Reggaeton Kit** (dembow), **LinnDrum Kit** (gated 80s snare), **LM-1 Kit** (dry 80s snare) and **Latin Percussion** (congas, bongos, timbales, shakers).
 - **Instruments added in 0.6**: 808 Bass, Fingered Bass, Electric Guitar, Synth Pluck.
 - Ableton-style instrument browser: search box, category filters, favourites, instruments grouped by category.
 - Drag instruments from the browser onto the timeline (new track, or drop on a track to swap its instrument).
@@ -200,7 +204,7 @@ Each track has a volume automation lane under its clips, with 0 / 50 / 100 % gui
 
 ## Drums
 
-Add a drum kit track (**Drum Kit**, **808 Kit**, **Trap Kit**, **Reggaeton Kit** or **LinnDrum Kit**) and play it with the on-screen keyboard, your computer keys or the piano roll. In the piano roll, drum tracks show named pad rows in place of piano keys.
+Add a drum kit track (**Drum Kit**, **808 Kit**, **Trap Kit**, **Reggaeton Kit**, **LinnDrum Kit** or **LM-1 Kit**) and play it with the on-screen keyboard, your computer keys or the piano roll. In the piano roll, drum tracks show named pad rows in place of piano keys.
 
 Notes are folded into two octaves (MIDI 36-59), so every key of the keyboard plays a drum. The piano roll shows these names next to each row:
 
@@ -220,11 +224,12 @@ Notes are folded into two octaves (MIDI 36-59), so every key of the keyboard pla
 
 Notes below 36 or above 59 wrap around (60 is a kick again); the piano roll shades those rows. Drum hits end by themselves, so note length does not cut them.
 
-All five kits share this map, so a pattern keeps working when you swap kits. What changes is the sound:
+All six kits share this map, so a pattern keeps working when you swap kits. What changes is the sound:
 
 - **Trap Kit**: hard kick with a sub tail, snappy snare, tight hats, long 808 toms; key 59 (B3) is a long **808 boom**.
 - **Reggaeton Kit**: boxy dembow kick, bright snare with a short gate, short hats, the toms are **congas**.
 - **LinnDrum Kit**: punchy synthesized kick, **gated-reverb snare** cut dead after ~0.16 s, tight metallic hats, short synth toms.
+- **LM-1 Kit**: the drier sibling — short kick, **dry cracking snare** with no gate, woody rimshot, short synth toms.
 
 **Latin Percussion** has its own map (same two octaves):
 
@@ -239,7 +244,7 @@ All five kits share this map, so a pattern keeps working when you swap kits. Wha
 | 46 | Guiro short | 54 / 55 | Triangle / cabasa |
 | 56 | Woodblock | 57 / 59 | Hand clap / tumba |
 
-The demo song contains a **dembow** beat on the Reggaeton Kit: kick on every beat, snares on the classic 3+3+2 accents, hi-hats on the eighth notes.
+The demo song is the "Purple Rain" intro loop and guitar solo, at 58 bpm: Prince's progression (Bbadd9-Gm7add11-F-Ebadd9, one chord per bar, twice), the **Grand Piano** (first track) on the broken-chord intro figure, a rhythm-guitar figure, **Chorus Bass** and an **LM-1 Kit** beat (kick on 1 and 3, snare on 2 and 4, hats on the eighths), and the solo's opening bent phrases — written as their target pitches — on a saturated lead guitar with reverb and dotted-16th delay.
 
 ## Editing shortcuts
 
@@ -318,7 +323,7 @@ The piano roll's note selection and scale choice, the analyzer options (Hold / T
 - `analyzer.rs` lock-free master tap, FFT spectrum and the Master card - `meters.rs` dBFS meters, peak hold, clip LED.
 - `view.rs` show / hide panels, panel icons, collapsed strips, View menu.
 - `instruments.rs` synth voices and instrument categories - `project.rs` data model - `project_io.rs` save/load (loop range, effects, automation) + MIDI export.
-- `drums.rs` Drum Kit and 808 Kit - `drums_urban.rs` Trap Kit, Reggaeton Kit and LinnDrum Kit - `latin.rs` Latin Percussion - `extra_voices.rs` 808 Bass, Fingered Bass, Electric Guitar, Synth Pluck - `more_voices.rs` the 0.13 voices - `psych_voices.rs` the psychedelic / Minneapolis voices.
+- `drums.rs` Drum Kit and 808 Kit - `drums_urban.rs` Trap Kit, Reggaeton Kit, LinnDrum Kit and LM-1 Kit - `latin.rs` Latin Percussion - `extra_voices.rs` 808 Bass, Fingered Bass, Electric Guitar, Synth Pluck - `more_voices.rs` the 0.13 voices - `psych_voices.rs` the psychedelic / Minneapolis voices - `retro_voices.rs` the retro 1980s voices.
 - `drum_names.rs` pad names shown in the piano roll (one map per kit family).
 - `arrangement.rs` timeline: track headers, ruler, clips, playhead - `loops.rs` loop bar and loop region - `automation.rs` volume automation lanes.
 - `pianoroll.rs` note editing, multi-selection, scales - `velocity.rs` the V badge and its velocity slider.

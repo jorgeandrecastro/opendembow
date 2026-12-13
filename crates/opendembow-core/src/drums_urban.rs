@@ -1,4 +1,4 @@
-//! Urban drum kits: "Trap Kit", "Reggaeton Kit" and "LinnDrum Kit".
+//! Urban drum kits: "Trap Kit", "Reggaeton Kit", "LinnDrum Kit" and "LM-1 Kit".
 //!
 //! Same note map as `drums.rs` (notes are folded into 36..=59), so a pattern keeps working when you
 //! swap kits. Kick, rim, snares, clap, toms and hats are redesigned here; crashes, rides, cowbell and
@@ -7,7 +7,8 @@
 //! Trap Kit: hard kick with a sub tail, snappy snare, tight hats, long 808 toms, and key 59 (B3) is
 //! a long 808 boom. Reggaeton Kit: boxy dembow kick, bright gated snare, short hats, toms are congas.
 //! LinnDrum Kit: punchy synthesized kick, gated-reverb snare and clap, tight metallic hats,
-//! short synth toms — the 1980s Minneapolis drum machine sound.
+//! short synth toms — the gated 1980s drum machine sound. LM-1 Kit: the drier sibling —
+//! short punchy kick, dry cracking snare (no gate), layered clap, woody rimshot, synth toms.
 
 use crate::drums::{Pad, fold, highpass, metal, noise, pad};
 use std::f32::consts::TAU;
@@ -17,6 +18,7 @@ pub enum Style {
     Trap,
     Reggaeton,
     Linn,
+    Lm1,
 }
 
 /// Three quick noise bursts followed by a tail (band-passed noise).
@@ -87,6 +89,51 @@ fn linn_hit(key: u8, t: f32, dt: f32, rng: &mut u32, st: &mut [f32; 4]) -> Optio
     Some(s * ((dur - t) * 100.0).min(1.0))
 }
 
+/// LM-1-style kit: dry and punchy — short kick, cracking snare without a gate.
+fn lm1_hit(key: u8, t: f32, dt: f32, rng: &mut u32, st: &mut [f32; 4]) -> Option<f32> {
+    let n = noise(rng);
+    let (s, dur) = match pad(key) {
+        Pad::Kick => {
+            let f = 55.0 + 140.0 * (-t * 35.0).exp();
+            st[0] = (st[0] + TAU * f * dt) % TAU;
+            let body = st[0].sin() * (-t * 11.0).exp();
+            let click = n * (-t * 400.0).exp() * 0.15;
+            (((body + click) * 1.4).tanh(), 0.3)
+        }
+        Pad::Rim => {
+            let tone = (TAU * 500.0 * t).sin() + 0.6 * (TAU * 1800.0 * t).sin();
+            ((tone * 0.6 + n * 0.2) * (-t * 150.0).exp(), 0.08)
+        }
+        Pad::Snare(tight) => {
+            let k = if tight { 1.5 } else { 1.0 };
+            let tone = (TAU * 195.0 * t).sin() * (-t * 45.0 * k).exp();
+            let nz = highpass(&mut st[1], n, 0.22) * (-t * 32.0 * k).exp();
+            (0.5 * tone + 0.85 * nz, 0.18 / k)
+        }
+        Pad::Clap => (clap(t, n, st, 40.0), 0.35),
+        Pad::Tom(base) => {
+            let f = base * (1.0 + 0.45 * (-t * 28.0).exp());
+            st[0] = (st[0] + TAU * f * dt) % TAU;
+            (
+                st[0].sin() * (-t * 12.0).exp() + n * (-t * 250.0).exp() * 0.18,
+                0.4,
+            )
+        }
+        Pad::Hat(rate, dur) => {
+            let m = metal(t) * 0.5 + n * 0.45;
+            (
+                highpass(&mut st[1], m, 0.4) * (-t * rate * 1.8).exp(),
+                dur.min(0.25),
+            )
+        }
+        _ => return crate::drums::hit(false, key, t, dt, rng, st),
+    };
+    if t >= dur {
+        return None;
+    }
+    Some(s * ((dur - t) * 100.0).min(1.0))
+}
+
 /// Next sample of an urban drum hit, or `None` once it is over.
 pub fn hit(
     style: Style,
@@ -98,6 +145,9 @@ pub fn hit(
 ) -> Option<f32> {
     if style == Style::Linn {
         return linn_hit(key, t, dt, rng, st);
+    }
+    if style == Style::Lm1 {
+        return lm1_hit(key, t, dt, rng, st);
     }
     let trap = style == Style::Trap;
     let n = noise(rng);

@@ -1,7 +1,8 @@
-//! Built-in instruments: 78 synthesized voices grouped in categories, no samples required.
+//! Built-in instruments: 92 synthesized voices grouped in categories, no samples required.
 //! Drum kits live in `drums.rs` and `drums_urban.rs`, percussion in `latin.rs`,
 //! the 0.6 melodic additions in `extra_voices.rs`, the 0.13 additions (pianos and more)
-//! in `more_voices.rs`, and the psychedelic / Minneapolis additions in `psych_voices.rs`.
+//! in `more_voices.rs`, the psychedelic / Minneapolis additions in `psych_voices.rs`,
+//! and the retro 1980s additions in `retro_voices.rs`.
 
 use std::f32::consts::TAU;
 
@@ -134,10 +135,25 @@ pub enum Instrument {
     SlapBass,
     ChorusBass,
     LinnDrumKit,
+    // --- retro 1980s additions (voices in retro_voices.rs) ---
+    GlassPiano,
+    WahGuitar,
+    ChorusGuitar,
+    WhistleSynth,
+    TalkboxGuitar,
+    SoloViolin,
+    PulseBass,
+    PickBass,
+    ProphetPad,
+    GlassChoir,
+    HornStabs,
+    OrchestraHit,
+    GlassHarmonica,
+    Lm1Kit,
 }
 
 impl Instrument {
-    pub const ALL: [Instrument; 78] = [
+    pub const ALL: [Instrument; 92] = [
         Instrument::Piano,
         Instrument::ElectricPiano,
         Instrument::Organ,
@@ -216,6 +232,20 @@ impl Instrument {
         Instrument::SlapBass,
         Instrument::ChorusBass,
         Instrument::LinnDrumKit,
+        Instrument::GlassPiano,
+        Instrument::WahGuitar,
+        Instrument::ChorusGuitar,
+        Instrument::WhistleSynth,
+        Instrument::TalkboxGuitar,
+        Instrument::SoloViolin,
+        Instrument::PulseBass,
+        Instrument::PickBass,
+        Instrument::ProphetPad,
+        Instrument::GlassChoir,
+        Instrument::HornStabs,
+        Instrument::OrchestraHit,
+        Instrument::GlassHarmonica,
+        Instrument::Lm1Kit,
     ];
 
     pub fn name(self) -> &'static str {
@@ -298,6 +328,20 @@ impl Instrument {
             Instrument::SlapBass => "Slap Bass",
             Instrument::ChorusBass => "Chorus Bass",
             Instrument::LinnDrumKit => "LinnDrum Kit",
+            Instrument::GlassPiano => "Glass Piano",
+            Instrument::WahGuitar => "Wah Guitar",
+            Instrument::ChorusGuitar => "Chorus Guitar",
+            Instrument::WhistleSynth => "Whistle Synth",
+            Instrument::TalkboxGuitar => "Talkbox Guitar",
+            Instrument::SoloViolin => "Solo Violin",
+            Instrument::PulseBass => "Pulse Bass",
+            Instrument::PickBass => "Pick Bass",
+            Instrument::ProphetPad => "Prophet Pad",
+            Instrument::GlassChoir => "Glass Choir",
+            Instrument::HornStabs => "Horn Stabs",
+            Instrument::OrchestraHit => "Orchestra Hit",
+            Instrument::GlassHarmonica => "Glass Harmonica",
+            Instrument::Lm1Kit => "LM-1 Kit",
         }
     }
 
@@ -381,6 +425,20 @@ impl Instrument {
             Instrument::SlapBass => "Pop attack, round thump",
             Instrument::ChorusBass => "Fretless-style chorus bass",
             Instrument::LinnDrumKit => "80s drum machine, gated snare",
+            Instrument::GlassPiano => "Bright FM glass, 80s digital piano",
+            Instrument::WahGuitar => "Muted funk guitar, auto-wah",
+            Instrument::ChorusGuitar => "Clean chorus lead, singing sustain",
+            Instrument::WhistleSynth => "Breathy whistle lead, late vibrato",
+            Instrument::TalkboxGuitar => "Talking formant guitar",
+            Instrument::SoloViolin => "Bowed solo string, vibrato",
+            Instrument::PulseBass => "Short gated synth bass pulse",
+            Instrument::PickBass => "Pick attack, driving sustain",
+            Instrument::ProphetPad => "Warm analog poly pad, slow bloom",
+            Instrument::GlassChoir => "FM glass voices, airy shimmer",
+            Instrument::HornStabs => "Short synth brass hits",
+            Instrument::OrchestraHit => "Tutti stab, bright and huge",
+            Instrument::GlassHarmonica => "Singing glass bowls, slow shimmer",
+            Instrument::Lm1Kit => "Dry 80s drum machine, cracking snare",
         }
     }
 
@@ -399,6 +457,7 @@ impl Instrument {
             | Instrument::Wurlitzer
             | Instrument::PhaserRhodes
             | Instrument::WahClav
+            | Instrument::GlassPiano
             | Instrument::FmPiano => Category::Keys,
             Instrument::Organ
             | Instrument::ChurchOrgan
@@ -414,6 +473,10 @@ impl Instrument {
             | Instrument::MoogLead
             | Instrument::VocoderLead
             | Instrument::Theremin
+            | Instrument::ChorusGuitar
+            | Instrument::WhistleSynth
+            | Instrument::TalkboxGuitar
+            | Instrument::SoloViolin
             | Instrument::AnalogArp => Category::Leads,
             Instrument::SynthBass
             | Instrument::SubBass
@@ -424,6 +487,8 @@ impl Instrument {
             | Instrument::WobbleBass
             | Instrument::OctaveFuzzBass
             | Instrument::SlapBass
+            | Instrument::PulseBass
+            | Instrument::PickBass
             | Instrument::ChorusBass => Category::Basses,
             Instrument::Pluck
             | Instrument::Guitar
@@ -434,6 +499,7 @@ impl Instrument {
             | Instrument::Kalimba
             | Instrument::FuzzGuitar
             | Instrument::PhaserGuitar
+            | Instrument::WahGuitar
             | Instrument::Koto => Category::Plucked,
             Instrument::Strings
             | Instrument::WarmPad
@@ -443,6 +509,8 @@ impl Instrument {
             | Instrument::JunoPad
             | Instrument::StringMachine
             | Instrument::MellotronStrings
+            | Instrument::ProphetPad
+            | Instrument::GlassChoir
             | Instrument::ReversePad => Category::Pads,
             Instrument::Bell
             | Instrument::Marimba
@@ -450,6 +518,7 @@ impl Instrument {
             | Instrument::Vibraphone
             | Instrument::Glockenspiel
             | Instrument::Xylophone
+            | Instrument::GlassHarmonica
             | Instrument::SteelDrum => Category::Mallets,
             Instrument::Brass
             | Instrument::Flute
@@ -457,12 +526,15 @@ impl Instrument {
             | Instrument::Saxophone
             | Instrument::MellotronFlute
             | Instrument::ObBrass
+            | Instrument::HornStabs
+            | Instrument::OrchestraHit
             | Instrument::Clarinet => Category::Brass,
             Instrument::DrumKit
             | Instrument::Kit808
             | Instrument::TrapKit
             | Instrument::ReggaetonKit
             | Instrument::LinnDrumKit
+            | Instrument::Lm1Kit
             | Instrument::LatinPerc => Category::Drums,
         }
     }
@@ -499,6 +571,7 @@ impl Instrument {
             | Instrument::TrapKit
             | Instrument::ReggaetonKit
             | Instrument::LinnDrumKit
+            | Instrument::Lm1Kit
             | Instrument::LatinPerc => 0.0,
             Instrument::Bass808 => 18.0,
             Instrument::ElectricBass => 22.0,
@@ -550,6 +623,20 @@ impl Instrument {
             Instrument::OctaveFuzzBass => 20.0,
             Instrument::SlapBass => 18.0,
             Instrument::ChorusBass => 20.0,
+            // --- retro 1980s ---
+            Instrument::GlassPiano => 11.0,
+            Instrument::WahGuitar => 18.0,
+            Instrument::ChorusGuitar => 11.0,
+            Instrument::WhistleSynth => 9.0,
+            Instrument::TalkboxGuitar => 12.0,
+            Instrument::SoloViolin => 7.0,
+            Instrument::PulseBass => 22.0,
+            Instrument::PickBass => 20.0,
+            Instrument::ProphetPad => 3.0,
+            Instrument::GlassChoir => 3.0,
+            Instrument::HornStabs => 13.0,
+            Instrument::OrchestraHit => 10.0,
+            Instrument::GlassHarmonica => 5.0,
         }
     }
 }
@@ -936,10 +1023,14 @@ impl Voice {
                 }
             }
 
-            Instrument::TrapKit | Instrument::ReggaetonKit | Instrument::LinnDrumKit => {
+            Instrument::TrapKit
+            | Instrument::ReggaetonKit
+            | Instrument::LinnDrumKit
+            | Instrument::Lm1Kit => {
                 let style = match self.inst {
                     Instrument::TrapKit => crate::drums_urban::Style::Trap,
                     Instrument::LinnDrumKit => crate::drums_urban::Style::Linn,
+                    Instrument::Lm1Kit => crate::drums_urban::Style::Lm1,
                     _ => crate::drums_urban::Style::Reggaeton,
                 };
                 match crate::drums_urban::hit(style, self.key, t, dt, &mut self.rng, &mut self.st) {
@@ -1033,6 +1124,30 @@ impl Voice {
                 &mut self.lp2,
                 &mut self.rng,
                 &mut self.st,
+            ),
+
+            // ------------------------------------------------ Retro 1980s voices (see retro_voices.rs)
+            Instrument::GlassPiano
+            | Instrument::WahGuitar
+            | Instrument::ChorusGuitar
+            | Instrument::WhistleSynth
+            | Instrument::TalkboxGuitar
+            | Instrument::SoloViolin
+            | Instrument::PulseBass
+            | Instrument::PickBass
+            | Instrument::ProphetPad
+            | Instrument::GlassChoir
+            | Instrument::HornStabs
+            | Instrument::OrchestraHit
+            | Instrument::GlassHarmonica => crate::retro_voices::voice(
+                self.inst,
+                f,
+                t,
+                dt,
+                &mut self.ph,
+                &mut self.lp,
+                &mut self.lp2,
+                &mut self.rng,
             ),
         };
         let mut g = (t / attack).min(1.0) * self.vel * level;

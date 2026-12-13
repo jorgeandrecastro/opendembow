@@ -58,6 +58,7 @@ where
     let mut freq = 1000.0f32;
     let mut amp = 0.0f32;
 
+    let err_seen = Arc::new(AtomicBool::new(false));
     device
         .build_output_stream(
             *config,
@@ -109,7 +110,15 @@ where
                     shared.beat_now.store(beat.to_bits(), Relaxed);
                 }
             },
-            |e| eprintln!("metronome audio error: {e}"),
+            {
+                let seen = err_seen.clone();
+                move |e| {
+                    // ALSA can report an underrun on every buffer; print only the first.
+                    if !seen.swap(true, Relaxed) {
+                        eprintln!("metronome audio error: {e}");
+                    }
+                }
+            },
             None,
         )
         .map_err(|e| e.to_string())

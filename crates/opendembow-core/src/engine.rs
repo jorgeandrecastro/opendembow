@@ -6,6 +6,7 @@ use crate::effects::FxProcessor;
 use crate::instruments::{Instrument, Voice};
 use crate::project::*;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 fn soft(x: f32) -> f32 {
@@ -183,23 +184,44 @@ impl Mixer {
             }
 
             let mut pk = 0.0f32;
-            for i in 0..n {
-                // Position in beats for this exact sample
-                let current_beat = (pos + i) as f64 / spb;
+            // Fast path (the common case): no volume/pan automation on this track, so
+            // the gains are constant for the whole block. Computing them — automation
+            // lookup plus sin/cos of the pan law — for every sample of every track
+            // needlessly starved the real-time callback (buffer under/overruns).
+            let has_auto = t.automations.iter().any(|lane| {
+                !lane.points.is_empty()
+                    && (lane.parameter_id == "volume" || lane.parameter_id == "pan")
+            });
+            if has_auto {
+                for i in 0..n {
+                    // Position in beats for this exact sample
+                    let current_beat = (pos + i) as f64 / spb;
 
-                // Automated values (or the slider values when there is no automation)
-                let vol = t.get_automation_value("volume", current_beat, t.volume);
-                let pan = t.get_automation_value("pan", current_beat, t.pan);
+                    // Automated values (or the slider values when there is no automation)
+                    let vol = t.get_automation_value("volume", current_beat, t.volume);
+                    let pan = t.get_automation_value("pan", current_beat, t.pan);
 
-                let ang = (pan.clamp(-1.0, 1.0) + 1.0) * 0.25 * std::f32::consts::PI;
-                let gl = vol * ang.cos() * std::f32::consts::SQRT_2;
-                let gr = vol * ang.sin() * std::f32::consts::SQRT_2;
+                    let ang = (pan.clamp(-1.0, 1.0) + 1.0) * 0.25 * std::f32::consts::PI;
+                    let gl = vol * ang.cos() * std::f32::consts::SQRT_2;
+                    let gr = vol * ang.sin() * std::f32::consts::SQRT_2;
 
-                let a = tl[ti][i] * gl;
-                let b = tr[ti][i] * gr;
-                l[i] += a;
-                r[i] += b;
-                pk = pk.max(a.abs()).max(b.abs());
+                    let a = tl[ti][i] * gl;
+                    let b = tr[ti][i] * gr;
+                    l[i] += a;
+                    r[i] += b;
+                    pk = pk.max(a.abs()).max(b.abs());
+                }
+            } else {
+                let ang = (t.pan.clamp(-1.0, 1.0) + 1.0) * 0.25 * std::f32::consts::PI;
+                let gl = t.volume * ang.cos() * std::f32::consts::SQRT_2;
+                let gr = t.volume * ang.sin() * std::f32::consts::SQRT_2;
+                for i in 0..n {
+                    let a = tl[ti][i] * gl;
+                    let b = tr[ti][i] * gr;
+                    l[i] += a;
+                    r[i] += b;
+                    pk = pk.max(a.abs()).max(b.abs());
+                }
             }
             peaks[ti] = pk;
         }
@@ -244,6 +266,95 @@ pub struct Shared {
     /// Output accumulation buffers of the callback (L / R), reused between calls.
     ol: Vec<f32>,
     orr: Vec<f32>,
+}
+
+/// The real-time output callback. Never blocks on the UI lock: if the UI thread is
+/// mid-edit (e.g. cloning the project in `set_project`), emit one silent buffer
+/// instead of missing the device deadline, which ALSA reports to us as repeated
+/// "buffer underrun or overrun" errors.
+fn output_callback(
+    shared: Arc<Mutex<Shared>>,
+    tap: Arc<Tap>,
+    channels: usize,
+) -> impl FnMut(&mut [f32], &cpal::OutputCallbackInfo) {
+    move |data: &mut [f32], _| {
+        let Ok(mut g) = shared.try_lock() else {
+            data.fill(0.0);
+            return;
+        };
+        let s = &mut *g;
+        let n = data.len() / channels;
+        let proj = s.project.clone();
+
+        // Render in chunks: when the playhead reaches the loop end inside this
+        // buffer, render up to the end, jump to the loop start, and keep going.
+        s.ol.clear();
+        s.ol.resize(n, 0.0);
+        s.orr.clear();
+        s.orr.resize(n, 0.0);
+        let mut done = 0;
+        while done < n {
+            let mut chunk = n - done;
+            let mut wrap_to = None;
+            if s.playing {
+                if let Some((a, b)) = s.loop_range {
+                    // A playhead already past the end just plays on normally.
+                    if b > a && s.pos < b && s.pos + chunk >= b {
+                        chunk = b - s.pos;
+                        wrap_to = Some(a);
+                    }
+                }
+            }
+            s.mixer.render(&proj, s.pos, s.playing, chunk);
+            s.ol[done..done + chunk].copy_from_slice(&s.mixer.l[..chunk]);
+            s.orr[done..done + chunk].copy_from_slice(&s.mixer.r[..chunk]);
+            if s.playing {
+                s.pos += chunk;
+            }
+            done += chunk;
+            if let Some(a) = wrap_to {
+                s.pos = a;
+                // cut the tails of the notes still ringing from the last pass
+                for v in s.mixer.voices.iter_mut().filter(|v| !v.live) {
+                    v.release();
+                }
+            }
+        }
+
+        let mut w = tap.begin();
+        let (mut pl, mut pr) = (0.0f32, 0.0f32);
+        for (i, frame) in data.chunks_mut(channels).enumerate() {
+            let (xl, xr) = (s.ol[i], s.orr[i]);
+            // peaks BEFORE the soft limiter, so an over (> 0 dBFS) is visible
+            pl = pl.max(xl.abs());
+            pr = pr.max(xr.abs());
+            let (l, r) = (soft(xl), soft(xr));
+            tap.put(&mut w, (l + r) * 0.5);
+            if channels == 1 {
+                frame[0] = (l + r) * 0.5;
+            } else {
+                frame[0] = l;
+                frame[1] = r;
+                for x in frame.iter_mut().skip(2) {
+                    *x = 0.0;
+                }
+            }
+        }
+        tap.end(w, pl, pr);
+    }
+}
+
+/// Stream error callback that does not spam the console: ALSA can report an
+/// underrun on every single buffer, so print the first one and then only a
+/// summary every 500 occurrences.
+fn error_callback() -> impl FnMut(cpal::Error) {
+    let count = Arc::new(AtomicU64::new(0));
+    move |e: cpal::Error| {
+        let n = count.fetch_add(1, Ordering::Relaxed) + 1;
+        if n == 1 || n % 500 == 0 {
+            eprintln!("audio error (#{n}): {e}");
+        }
+    }
 }
 
 pub struct Engine {
@@ -300,77 +411,34 @@ impl Engine {
         }
         tap.set_sr(cfg.sample_rate() as f32);
         let channels = cfg.channels() as usize;
-        let stream = dev
-            .build_output_stream(
-                cfg.into(),
-                move |data: &mut [f32], _| {
-                    let mut g = shared.lock().unwrap();
-                    let s = &mut *g;
-                    let n = data.len() / channels;
-                    let proj = s.project.clone();
-
-                    // Render in chunks: when the playhead reaches the loop end inside this
-                    // buffer, render up to the end, jump to the loop start, and keep going.
-                    s.ol.clear();
-                    s.ol.resize(n, 0.0);
-                    s.orr.clear();
-                    s.orr.resize(n, 0.0);
-                    let mut done = 0;
-                    while done < n {
-                        let mut chunk = n - done;
-                        let mut wrap_to = None;
-                        if s.playing {
-                            if let Some((a, b)) = s.loop_range {
-                                // A playhead already past the end just plays on normally.
-                                if b > a && s.pos < b && s.pos + chunk >= b {
-                                    chunk = b - s.pos;
-                                    wrap_to = Some(a);
-                                }
-                            }
-                        }
-                        s.mixer.render(&proj, s.pos, s.playing, chunk);
-                        s.ol[done..done + chunk].copy_from_slice(&s.mixer.l[..chunk]);
-                        s.orr[done..done + chunk].copy_from_slice(&s.mixer.r[..chunk]);
-                        if s.playing {
-                            s.pos += chunk;
-                        }
-                        done += chunk;
-                        if let Some(a) = wrap_to {
-                            s.pos = a;
-                            // cut the tails of the notes still ringing from the last pass
-                            for v in s.mixer.voices.iter_mut().filter(|v| !v.live) {
-                                v.release();
-                            }
-                        }
-                    }
-
-                    let mut w = tap.begin();
-                    let (mut pl, mut pr) = (0.0f32, 0.0f32);
-                    for (i, frame) in data.chunks_mut(channels).enumerate() {
-                        let (xl, xr) = (s.ol[i], s.orr[i]);
-                        // peaks BEFORE the soft limiter, so an over (> 0 dBFS) is visible
-                        pl = pl.max(xl.abs());
-                        pr = pr.max(xr.abs());
-                        let (l, r) = (soft(xl), soft(xr));
-                        tap.put(&mut w, (l + r) * 0.5);
-                        if channels == 1 {
-                            frame[0] = (l + r) * 0.5;
-                        } else {
-                            frame[0] = l;
-                            frame[1] = r;
-                            for x in frame.iter_mut().skip(2) {
-                                *x = 0.0;
-                            }
-                        }
-                    }
-                    tap.end(w, pl, pr);
-                },
-                |e| eprintln!("audio error: {e}"),
+        let base: cpal::StreamConfig = cfg.config();
+        // Ask for a generous fixed buffer first: the device default on ALSA/PipeWire
+        // can be as small as a few dozen frames (~1 ms), a deadline the mixer cannot
+        // reliably meet, which shows up as a stream of under/overrun errors. Fall
+        // back through other sizes, then the device default, if a size is rejected.
+        let mut last_err = "could not build output stream".to_string();
+        for size in [1024u32, 2048, 512, 0] {
+            let mut sc = base.clone();
+            sc.buffer_size = if size == 0 {
+                cpal::BufferSize::Default
+            } else {
+                cpal::BufferSize::Fixed(size)
+            };
+            let stream = dev.build_output_stream(
+                sc,
+                output_callback(shared.clone(), tap.clone(), channels),
+                error_callback(),
                 None,
-            )
-            .map_err(|e| e.to_string())?;
-        stream.play().map_err(|e| e.to_string())?;
-        Ok(stream)
+            );
+            match stream {
+                Ok(stream) => match stream.play() {
+                    Ok(()) => return Ok(stream),
+                    Err(e) => last_err = e.to_string(),
+                },
+                Err(e) => last_err = e.to_string(),
+            }
+        }
+        Err(last_err)
     }
 
     pub fn set_project(&self, p: &Project) {
