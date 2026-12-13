@@ -10,6 +10,7 @@ mod edit;
 mod favorites;
 mod files;
 mod keyboard;
+mod log_console;
 mod loops;
 mod mcp;
 mod meters;
@@ -23,7 +24,9 @@ mod velocity;
 mod view;
 
 use eframe::egui::{self, Color32, Key, Rect, pos2};
-pub(crate) use opendembow_core::{audio_io, effects, engine, instruments, project, project_io};
+pub(crate) use opendembow_core::{
+    audio_io, effects, engine, instruments, log_bus, project, project_io,
+};
 use opendembow_core::{Engine, Instrument};
 use opendembow_core::project::*;
 use std::{collections::HashSet, path::PathBuf};
@@ -143,6 +146,11 @@ struct App {
     show_detail: bool,
     /// On-screen piano keyboard (bottom).
     show_keys: bool,
+    /// Log console: visible panel (bottom, hidden by default), collected lines,
+    /// and how many arrived while the panel was hidden.
+    show_logs: bool,
+    logs: Vec<String>,
+    log_unread: usize,
 }
 
 fn piano_key(k: Key) -> Option<u8> {
@@ -229,6 +237,9 @@ impl App {
             show_browser: true,
             show_detail: true,
             show_keys: true,
+            show_logs: false,
+            logs: log_bus::drain(),
+            log_unread: 0,
         };
         app.select_clip(0, 0);
         app
@@ -546,6 +557,7 @@ impl App {
                 Key::Home => self.rewind(),
                 Key::M => self.metronome.toggle(),
                 Key::F1 => self.show_help = !self.show_help,
+                Key::F2 => self.show_logs = !self.show_logs,
                 Key::Delete | Key::Backspace => self.delete_selected(),
                 Key::P if !modifiers.command => self.toggle_pen(),
                 Key::Escape => {
@@ -623,6 +635,10 @@ impl eframe::App for App {
         }
         self.handle_input(ctx);
 
+        if self.poll_logs() && self.show_logs {
+            ctx.request_repaint();
+        }
+
         let bar = |y: i8| {
             egui::Frame::new()
                 .fill(Color32::WHITE)
@@ -647,8 +663,40 @@ impl eframe::App for App {
                     .inner_margin(egui::Margin::symmetric(18, 5)),
             )
             .show(ui, |ui| {
-                ui.label(egui::RichText::new(&self.status).color(GREY).size(12.0));
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(&self.status).color(GREY).size(12.0));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let label = if self.log_unread > 0 {
+                            format!("Logs ({})", self.log_unread)
+                        } else {
+                            "Logs".to_string()
+                        };
+                        let txt = if self.log_unread > 0 {
+                            egui::RichText::new(label).color(RED).strong().size(12.0)
+                        } else {
+                            egui::RichText::new(label).color(GREY).size(12.0)
+                        };
+                        if ui.button(txt).clicked() {
+                            self.show_logs = !self.show_logs;
+                            if self.show_logs {
+                                self.log_unread = 0;
+                            }
+                        }
+                    });
+                });
             });
+
+        // ---- log console (hidden by default; View menu, F2 or the Logs button) ----
+        if self.show_logs {
+            egui::Panel::bottom("logs")
+                .exact_size(150.0)
+                .frame(
+                    egui::Frame::new()
+                        .fill(Color32::WHITE)
+                        .inner_margin(egui::Margin::symmetric(14, 8)),
+                )
+                .show(ui, |ui| self.ui_log_console(ui));
+        }
 
         // ---- on-screen keyboard (or its collapsed strip) ----
         if self.show_keys {

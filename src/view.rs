@@ -147,6 +147,7 @@ impl App {
                 &mut self.show_keys,
                 "On-screen keyboard        Ctrl+Shift+K",
             );
+            ui.checkbox(&mut self.show_logs, "Log console        F2");
             ui.separator();
             if ui
                 .button("Focus on the timeline        Ctrl+Shift+F")

@@ -352,7 +352,9 @@ fn error_callback() -> impl FnMut(cpal::Error) {
     move |e: cpal::Error| {
         let n = count.fetch_add(1, Ordering::Relaxed) + 1;
         if n == 1 || n % 500 == 0 {
-            eprintln!("audio error (#{n}): {e}");
+            let msg = format!("audio error (#{n}): {e}");
+            crate::log_bus::publish(&msg);
+            eprintln!("{msg}");
         }
     }
 }
@@ -392,12 +394,15 @@ impl Engine {
                 tap,
                 _stream: Some(s),
             },
-            Err(e) => Engine {
-                shared,
-                error: Some(e),
-                tap,
-                _stream: None,
-            },
+            Err(e) => {
+                crate::log_bus::publish(&format!("audio: {e}"));
+                Engine {
+                    shared,
+                    error: Some(e),
+                    tap,
+                    _stream: None,
+                }
+            }
         }
     }
 
@@ -447,10 +452,12 @@ impl Engine {
                         } else {
                             size.to_string()
                         };
-                        eprintln!(
+                        let msg = format!(
                             "audio output: {label} frames @ {} Hz, {channels} ch",
                             base.sample_rate
                         );
+                        crate::log_bus::publish(&msg);
+                        eprintln!("{msg}");
                         return Ok(stream);
                     }
                     Err(e) => last_err = e.to_string(),

@@ -9,6 +9,8 @@ pub mod extra_voices;
 pub mod instruments;
 pub mod latin;
 #[doc(hidden)]
+pub mod log_bus;
+#[doc(hidden)]
 pub mod meter_bus;
 pub mod more_voices;
 pub mod project;

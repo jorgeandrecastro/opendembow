@@ -1,5 +1,5 @@
 
-# OpenDembow 0.13
+# OpenDembow 0.14
 
 ![OpenDembow Interface](images/image1.png)
 
@@ -38,7 +38,7 @@ cpal = "0.18"
 rfd = "0.18"
 serde_json = "1.0.154"
 midir = "0.11"
-opendembow-core = { version = "0.13.0", path = "crates/opendembow-core" }
+opendembow-core = { version = "0.14.0", path = "crates/opendembow-core" }
 ```
 
 ## Crates and modularity
@@ -52,7 +52,7 @@ The repository is a Cargo workspace with two packages:
 - **`opendembow`** (repository root): the desktop application and user
   interface, which depends on `opendembow-core`.
 
-To use the core from another Rust project, add `opendembow-core = "0.13"` to
+To use the core from another Rust project, add `opendembow-core = "0.14"` to
 `Cargo.toml`. The crate README describes its main entry points. To publish the
 library package to crates.io, run `cargo publish -p opendembow-core` from the
 workspace root.
@@ -75,11 +75,13 @@ cargo build -p opendembow-core --release
 To check or test the entire workspace instead, use `cargo check --workspace`
 or `cargo test --workspace`.
 
-## What's new (unreleased)
+## What's new in 0.14
 
 - **20 new synthesized instruments, psychedelic & Minneapolis style:** Phaser Rhodes and Wah Clavinet; Leslie Organ; Juno Chorus Pad, String Machine, Mellotron Strings and Reverse Pad; Mellotron Flute and OB Brass; Fuzz Guitar and Phaser Guitar; Shred Guitar, Moog Lead, Vocoder Lead, Theremin and Analog Arp; Octave Fuzz Bass, Slap Bass and Chorus Bass; and a **LinnDrum Kit** with a gated-reverb snare.
 - **14 more retro instruments:** Glass Piano and Glass Harmonica; Wah Guitar; Chorus Guitar (the singing ballad lead), Whistle Synth, Talkbox Guitar and Solo Violin; Pulse Bass and Pick Bass; Prophet Pad and Glass Choir; Horn Stabs and Orchestra Hit; and a dry **LM-1 Kit**. These bring the built-in instrument total to 92, with no samples required.
 - **New starter song:** the demo project is now an original dark dembow piece at 94 bpm (Fm-Db-Ab-Eb, twice, loops cleanly) — dry dembow drums up front (3-3-2 syncopation), sub bass locked to the kick, a pulsing night arpeggio and a syncopated lead hook.
+- **Audio reliability fixes:** the output stream now requests a generous fixed buffer (2048 frames, with fallbacks) instead of the tiny device default, the mixer is pre-warmed before the device starts, the real-time callback never blocks on the UI lock (it emits silence rather than missing its deadline), and per-sample automation/pan math is hoisted out of the hot loop when a track has no automation. Repeated "buffer underrun or overrun" errors are gone; any remaining one is reported once, not spammed.
+- **Log console:** new in-app diagnostics panel (View menu, `F2`, or the **Logs** button in the status bar) collecting audio errors and device info from a non-blocking bus in the core — the only place to see them when the app is launched without a terminal. Hidden by default, with a red unread count in the status bar.
 
 ## What's new in 0.13
 
@@ -103,6 +105,7 @@ or `cargo test --workspace`.
 - **20 psychedelic & Minneapolis voices**: phaser Rhodes/guitar, Juno and Mellotron pads, fuzz and shred guitars, vocoder and theremin leads, slap and chorus basses, OB brass, and a gated LinnDrum Kit.
 - **14 retro voices**: glass piano/harmonica, wah and chorus guitars, whistle/talkbox/violin leads, pulse and pick basses, Prophet pad, glass choir, horn stabs, orchestra hit and a dry LM-1 Kit.
 - **Dark dembow starter song**: original demo piece (94 bpm, Fm-Db-Ab-Eb) — dembow drums first, bass locked to the kick, pulsing arpeggio and a syncopated lead hook; it loops cleanly every 8 bars.
+- **Log console** (View menu, `F2` or the **Logs** button in the status bar): in-app diagnostics for audio-device errors and startup info, collected from the engine (including the real-time callback, via a non-blocking bus in the core). Hidden by default; a count in the status bar shows new lines arrived while it was closed. It ships in release builds too — audio problems depend on the user's hardware, and this is the only place to see them when the app is launched from a desktop icon. The same lines still go to stderr in terminal runs.
 - **Sample-accurate loops** (0.10): the loop runs inside the audio engine, so the playhead never leaves it while the loop is on.
 - **Master spectrum analyzer and dBFS meters** (0.9): see the whole mix in real time.
 - **Hideable panels and Focus mode** (0.9): instruments, piano roll & mixer and keyboard can be hidden; View menu, panel icons and shortcuts.
@@ -335,6 +338,7 @@ The piano roll's note selection and scale choice, the analyzer options (Hold / T
 - `mcp.rs` MCP server.
 - `metronome.rs` metronome click (own audio stream) and its transport button.
 - `files.rs` file commands (new / open / save, exports) - `audio_io.rs` WAV I/O.
+- `log_console.rs` the in-app log console panel - `log_bus.rs` in the core, the non-blocking log queue the engine publishes to.
 
 ## Adding an instrument
 
@@ -344,7 +348,7 @@ The piano roll's note selection and scale choice, the analyzer options (Hold / T
 
 ## Roadmap
 
-Next (0.13.x): automation of pan and effect parameters, MIDI velocity in the live sound, saving the panel layout, LUFS and stereo correlation meters, waveforms with a dB scale.
+Next (0.14.x): automation of pan and effect parameters, MIDI velocity in the live sound, saving the panel layout, LUFS and stereo correlation meters, waveforms with a dB scale.
 
 Later: step sequencer, audio recording, quantization while recording, fold-to-scale in the piano roll, dark theme, a "Designer" synth with filter / envelopes / LFO, sample-based instruments, instrument preview on hover, drag-to-trim clip edges, send effects.
 

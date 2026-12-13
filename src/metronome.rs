@@ -115,7 +115,9 @@ where
                 move |e| {
                     // ALSA can report an underrun on every buffer; print only the first.
                     if !seen.swap(true, Relaxed) {
-                        eprintln!("metronome audio error: {e}");
+                        let msg = format!("metronome audio error: {e}");
+                        crate::log_bus::publish(&msg);
+                        eprintln!("{msg}");
                     }
                 }
             },
@@ -173,8 +175,14 @@ impl Metronome {
             beat_now: AtomicU64::new(0.0f64.to_bits()),
         });
         let (stream, error) = match open(shared.clone()) {
-            Ok(s) => (Some(s), None),
-            Err(e) => (None, Some(e)),
+            Ok(s) => {
+                crate::log_bus::publish("metronome audio output opened");
+                (Some(s), None)
+            }
+            Err(e) => {
+                crate::log_bus::publish(&format!("metronome: {e}"));
+                (None, Some(e))
+            }
         };
         Self {
             shared,

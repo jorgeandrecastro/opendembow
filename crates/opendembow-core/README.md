@@ -8,7 +8,7 @@ Add it to a Rust project with:
 
 ```toml
 [dependencies]
-opendembow-core = "0.13"
+opendembow-core = "0.14"
 ```
 
 The library modules are public. The main entry points are `Project`,
