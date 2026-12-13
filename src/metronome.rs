@@ -132,14 +132,31 @@ fn open(shared: Arc<Shared>) -> Result<cpal::Stream, String> {
     let supported = device.default_output_config().map_err(|e| e.to_string())?;
     let fmt = supported.sample_format();
     let config = supported.config();
-    let stream = match fmt {
-        cpal::SampleFormat::F32 => build_stream::<f32>(&device, &config, shared)?,
-        cpal::SampleFormat::I16 => build_stream::<i16>(&device, &config, shared)?,
-        cpal::SampleFormat::U16 => build_stream::<u16>(&device, &config, shared)?,
-        other => return Err(format!("Unsupported sample format: {other:?}")),
-    };
-    stream.play().map_err(|e| e.to_string())?;
-    Ok(stream)
+    // Same generous fixed buffer as the main engine (see engine.rs): the device
+    // default can be far too small, and this stream shares the same device.
+    let mut last_err = "could not build metronome stream".to_string();
+    for size in [1024u32, 2048, 0] {
+        let mut config2 = config.clone();
+        config2.buffer_size = if size == 0 {
+            cpal::BufferSize::Default
+        } else {
+            cpal::BufferSize::Fixed(size)
+        };
+        let res = match fmt {
+            cpal::SampleFormat::F32 => build_stream::<f32>(&device, &config2, shared.clone()),
+            cpal::SampleFormat::I16 => build_stream::<i16>(&device, &config2, shared.clone()),
+            cpal::SampleFormat::U16 => build_stream::<u16>(&device, &config2, shared.clone()),
+            other => return Err(format!("Unsupported sample format: {other:?}")),
+        };
+        match res {
+            Ok(stream) => match stream.play() {
+                Ok(()) => return Ok(stream),
+                Err(e) => last_err = e.to_string(),
+            },
+            Err(e) => last_err = e.to_string(),
+        }
+    }
+    Err(last_err)
 }
 
 impl Metronome {

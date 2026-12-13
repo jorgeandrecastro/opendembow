@@ -412,12 +412,21 @@ impl Engine {
         tap.set_sr(cfg.sample_rate() as f32);
         let channels = cfg.channels() as usize;
         let base: cpal::StreamConfig = cfg.config();
+        // Pre-warm the mixer before the device starts: the first real render allocates
+        // every per-track buffer and effect chain, which is exactly the kind of spike
+        // that trips a single underrun right at startup.
+        {
+            let mut g = shared.lock().unwrap();
+            let proj = g.project.clone();
+            g.mixer.render(&proj, 0, false, 2048);
+            g.mixer.voices.clear();
+        }
         // Ask for a generous fixed buffer first: the device default on ALSA/PipeWire
         // can be as small as a few dozen frames (~1 ms), a deadline the mixer cannot
         // reliably meet, which shows up as a stream of under/overrun errors. Fall
         // back through other sizes, then the device default, if a size is rejected.
         let mut last_err = "could not build output stream".to_string();
-        for size in [1024u32, 2048, 512, 0] {
+        for size in [2048u32, 1024, 4096, 512, 0] {
             let mut sc = base.clone();
             sc.buffer_size = if size == 0 {
                 cpal::BufferSize::Default
@@ -432,7 +441,18 @@ impl Engine {
             );
             match stream {
                 Ok(stream) => match stream.play() {
-                    Ok(()) => return Ok(stream),
+                    Ok(()) => {
+                        let label = if size == 0 {
+                            "default".to_string()
+                        } else {
+                            size.to_string()
+                        };
+                        eprintln!(
+                            "audio output: {label} frames @ {} Hz, {channels} ch",
+                            base.sample_rate
+                        );
+                        return Ok(stream);
+                    }
                     Err(e) => last_err = e.to_string(),
                 },
                 Err(e) => last_err = e.to_string(),
