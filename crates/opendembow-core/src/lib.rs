@@ -13,6 +13,7 @@ pub mod meter_bus;
 pub mod more_voices;
 pub mod project;
 pub mod project_io;
+pub mod psych_voices;
 pub mod tap;
 
 pub use engine::{Engine, device_sr, render_offline};

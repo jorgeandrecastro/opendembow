@@ -75,6 +75,10 @@ cargo build -p opendembow-core --release
 To check or test the entire workspace instead, use `cargo check --workspace`
 or `cargo test --workspace`.
 
+## What's new (unreleased)
+
+- **20 new synthesized instruments, psychedelic & Minneapolis style:** Phaser Rhodes and Wah Clavinet; Leslie Organ; Juno Chorus Pad, String Machine, Mellotron Strings and Reverse Pad; Mellotron Flute and OB Brass; Fuzz Guitar and Phaser Guitar; Shred Guitar, Moog Lead, Vocoder Lead, Theremin and Analog Arp; Octave Fuzz Bass, Slap Bass and Chorus Bass; and a **LinnDrum Kit** with a gated-reverb snare. These bring the built-in instrument total to 78, with no samples required.
+
 ## What's new in 0.13
 
 - **Drum-focused piano roll:** Drum tracks now use a dedicated pad grid instead of piano keys, with named rows for each drum sound and a clearer visual layout for programming beats.
@@ -92,8 +96,9 @@ or `cargo test --workspace`.
 
 ## Features
 
-- **58 built-in synthesized instruments** in 9 categories: Keys, Organs, Leads, Basses, Plucked, Pads & Strings, Mallets & Bells, Brass & Winds, Drums & Percussion.
+- **78 built-in synthesized instruments** in 9 categories: Keys, Organs, Leads, Basses, Plucked, Pads & Strings, Mallets & Bells, Brass & Winds, Drums & Percussion.
 - **25 additional synthesized voices in 0.13**: eight piano variants and new sounds across Organs, Leads, Basses, Plucked, Pads & Strings, Mallets & Bells, and Brass & Winds.
+- **20 psychedelic & Minneapolis voices**: phaser Rhodes/guitar, Juno and Mellotron pads, fuzz and shred guitars, vocoder and theremin leads, slap and chorus basses, OB brass, and a gated LinnDrum Kit.
 - **Sample-accurate loops** (0.10): the loop runs inside the audio engine, so the playhead never leaves it while the loop is on.
 - **Master spectrum analyzer and dBFS meters** (0.9): see the whole mix in real time.
 - **Hideable panels and Focus mode** (0.9): instruments, piano roll & mixer and keyboard can be hidden; View menu, panel icons and shortcuts.
@@ -101,7 +106,7 @@ or `cargo test --workspace`.
 - **MIDI input** (0.7): plug in a MIDI keyboard or controller and pick it in Track > MIDI Input; it plays the selected track and records like the computer keyboard.
 - **Drum-focused piano roll** (0.13): drum tracks use a dedicated pad grid instead of piano keys, with each row named for its sound.
 - **Favourite instruments** (0.7): click the star on an instrument, then use the ★ Favourites filter in the browser; favourites are saved in `~/.opendembow_favorites`.
-- **Drums** (0.6): five kits - **Drum Kit**, **808 Kit**, **Trap Kit**, **Reggaeton Kit** (dembow) and **Latin Percussion** (congas, bongos, timbales, shakers).
+- **Drums** (0.6): six kits - **Drum Kit**, **808 Kit**, **Trap Kit**, **Reggaeton Kit** (dembow), **LinnDrum Kit** (gated 80s snare) and **Latin Percussion** (congas, bongos, timbales, shakers).
 - **Instruments added in 0.6**: 808 Bass, Fingered Bass, Electric Guitar, Synth Pluck.
 - Ableton-style instrument browser: search box, category filters, favourites, instruments grouped by category.
 - Drag instruments from the browser onto the timeline (new track, or drop on a track to swap its instrument).
@@ -195,7 +200,7 @@ Each track has a volume automation lane under its clips, with 0 / 50 / 100 % gui
 
 ## Drums
 
-Add a drum kit track (**Drum Kit**, **808 Kit**, **Trap Kit** or **Reggaeton Kit**) and play it with the on-screen keyboard, your computer keys or the piano roll. In the piano roll, drum tracks show named pad rows in place of piano keys.
+Add a drum kit track (**Drum Kit**, **808 Kit**, **Trap Kit**, **Reggaeton Kit** or **LinnDrum Kit**) and play it with the on-screen keyboard, your computer keys or the piano roll. In the piano roll, drum tracks show named pad rows in place of piano keys.
 
 Notes are folded into two octaves (MIDI 36-59), so every key of the keyboard plays a drum. The piano roll shows these names next to each row:
 
@@ -215,10 +220,11 @@ Notes are folded into two octaves (MIDI 36-59), so every key of the keyboard pla
 
 Notes below 36 or above 59 wrap around (60 is a kick again); the piano roll shades those rows. Drum hits end by themselves, so note length does not cut them.
 
-All four kits share this map, so a pattern keeps working when you swap kits. What changes is the sound:
+All five kits share this map, so a pattern keeps working when you swap kits. What changes is the sound:
 
 - **Trap Kit**: hard kick with a sub tail, snappy snare, tight hats, long 808 toms; key 59 (B3) is a long **808 boom**.
 - **Reggaeton Kit**: boxy dembow kick, bright snare with a short gate, short hats, the toms are **congas**.
+- **LinnDrum Kit**: punchy synthesized kick, **gated-reverb snare** cut dead after ~0.16 s, tight metallic hats, short synth toms.
 
 **Latin Percussion** has its own map (same two octaves):
 
@@ -312,7 +318,7 @@ The piano roll's note selection and scale choice, the analyzer options (Hold / T
 - `analyzer.rs` lock-free master tap, FFT spectrum and the Master card - `meters.rs` dBFS meters, peak hold, clip LED.
 - `view.rs` show / hide panels, panel icons, collapsed strips, View menu.
 - `instruments.rs` synth voices and instrument categories - `project.rs` data model - `project_io.rs` save/load (loop range, effects, automation) + MIDI export.
-- `drums.rs` Drum Kit and 808 Kit - `drums_urban.rs` Trap Kit and Reggaeton Kit - `latin.rs` Latin Percussion - `extra_voices.rs` 808 Bass, Fingered Bass, Electric Guitar, Synth Pluck.
+- `drums.rs` Drum Kit and 808 Kit - `drums_urban.rs` Trap Kit, Reggaeton Kit and LinnDrum Kit - `latin.rs` Latin Percussion - `extra_voices.rs` 808 Bass, Fingered Bass, Electric Guitar, Synth Pluck - `more_voices.rs` the 0.13 voices - `psych_voices.rs` the psychedelic / Minneapolis voices.
 - `drum_names.rs` pad names shown in the piano roll (one map per kit family).
 - `arrangement.rs` timeline: track headers, ruler, clips, playhead - `loops.rs` loop bar and loop region - `automation.rs` volume automation lanes.
 - `pianoroll.rs` note editing, multi-selection, scales - `velocity.rs` the V badge and its velocity slider.

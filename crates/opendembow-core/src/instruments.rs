@@ -1,7 +1,7 @@
-//! Built-in instruments: 58 synthesized voices grouped in categories, no samples required.
+//! Built-in instruments: 78 synthesized voices grouped in categories, no samples required.
 //! Drum kits live in `drums.rs` and `drums_urban.rs`, percussion in `latin.rs`,
 //! the 0.6 melodic additions in `extra_voices.rs`, the 0.13 additions (pianos and more)
-//! in `more_voices.rs`.
+//! in `more_voices.rs`, and the psychedelic / Minneapolis additions in `psych_voices.rs`.
 
 use std::f32::consts::TAU;
 
@@ -113,10 +113,31 @@ pub enum Instrument {
     Trumpet,
     Saxophone,
     Clarinet,
+    // --- psychedelic / Minneapolis additions (voices in psych_voices.rs) ---
+    PhaserRhodes,
+    WahClav,
+    LeslieOrgan,
+    JunoPad,
+    StringMachine,
+    MellotronStrings,
+    ReversePad,
+    MellotronFlute,
+    ObBrass,
+    FuzzGuitar,
+    PhaserGuitar,
+    ShredGuitar,
+    MoogLead,
+    VocoderLead,
+    Theremin,
+    AnalogArp,
+    OctaveFuzzBass,
+    SlapBass,
+    ChorusBass,
+    LinnDrumKit,
 }
 
 impl Instrument {
-    pub const ALL: [Instrument; 58] = [
+    pub const ALL: [Instrument; 78] = [
         Instrument::Piano,
         Instrument::ElectricPiano,
         Instrument::Organ,
@@ -175,6 +196,26 @@ impl Instrument {
         Instrument::Trumpet,
         Instrument::Saxophone,
         Instrument::Clarinet,
+        Instrument::PhaserRhodes,
+        Instrument::WahClav,
+        Instrument::LeslieOrgan,
+        Instrument::JunoPad,
+        Instrument::StringMachine,
+        Instrument::MellotronStrings,
+        Instrument::ReversePad,
+        Instrument::MellotronFlute,
+        Instrument::ObBrass,
+        Instrument::FuzzGuitar,
+        Instrument::PhaserGuitar,
+        Instrument::ShredGuitar,
+        Instrument::MoogLead,
+        Instrument::VocoderLead,
+        Instrument::Theremin,
+        Instrument::AnalogArp,
+        Instrument::OctaveFuzzBass,
+        Instrument::SlapBass,
+        Instrument::ChorusBass,
+        Instrument::LinnDrumKit,
     ];
 
     pub fn name(self) -> &'static str {
@@ -237,6 +278,26 @@ impl Instrument {
             Instrument::Trumpet => "Trumpet",
             Instrument::Saxophone => "Saxophone",
             Instrument::Clarinet => "Clarinet",
+            Instrument::PhaserRhodes => "Phaser Rhodes",
+            Instrument::WahClav => "Wah Clavinet",
+            Instrument::LeslieOrgan => "Leslie Organ",
+            Instrument::JunoPad => "Juno Chorus Pad",
+            Instrument::StringMachine => "String Machine",
+            Instrument::MellotronStrings => "Mellotron Strings",
+            Instrument::ReversePad => "Reverse Pad",
+            Instrument::MellotronFlute => "Mellotron Flute",
+            Instrument::ObBrass => "OB Brass",
+            Instrument::FuzzGuitar => "Fuzz Guitar",
+            Instrument::PhaserGuitar => "Phaser Guitar",
+            Instrument::ShredGuitar => "Shred Guitar",
+            Instrument::MoogLead => "Moog Lead",
+            Instrument::VocoderLead => "Vocoder Lead",
+            Instrument::Theremin => "Theremin",
+            Instrument::AnalogArp => "Analog Arp",
+            Instrument::OctaveFuzzBass => "Octave Fuzz Bass",
+            Instrument::SlapBass => "Slap Bass",
+            Instrument::ChorusBass => "Chorus Bass",
+            Instrument::LinnDrumKit => "LinnDrum Kit",
         }
     }
 
@@ -300,6 +361,26 @@ impl Instrument {
             Instrument::Trumpet => "Bright, brassy, with vibrato",
             Instrument::Saxophone => "Breathy reed, vibrato",
             Instrument::Clarinet => "Hollow, woody, odd harmonics",
+            Instrument::PhaserRhodes => "Rhodes through a slow phaser",
+            Instrument::WahClav => "Funky clav, auto-wah snap",
+            Instrument::LeslieOrgan => "Drawbars, spinning rotary speaker",
+            Instrument::JunoPad => "Poly-synth chorus pad, wide and warm",
+            Instrument::StringMachine => "Bright string-synth ensemble",
+            Instrument::MellotronStrings => "Tape strings, wow and flutter",
+            Instrument::ReversePad => "Backwards swell, then sustain",
+            Instrument::MellotronFlute => "Breathy tape flute with strings",
+            Instrument::ObBrass => "Fat Minneapolis synth brass",
+            Instrument::FuzzGuitar => "Heavy fuzz, octave bite",
+            Instrument::PhaserGuitar => "Muted funk pluck, phaser sweep",
+            Instrument::ShredGuitar => "Saturated solo lead, fast vibrato",
+            Instrument::MoogLead => "Warm resonant ladder lead",
+            Instrument::VocoderLead => "Talking synth, formant carrier",
+            Instrument::Theremin => "Gliding sine, late vibrato",
+            Instrument::AnalogArp => "Resonant sequencer pluck ping",
+            Instrument::OctaveFuzzBass => "Fuzz bass with octave up",
+            Instrument::SlapBass => "Pop attack, round thump",
+            Instrument::ChorusBass => "Fretless-style chorus bass",
+            Instrument::LinnDrumKit => "80s drum machine, gated snare",
         }
     }
 
@@ -316,23 +397,34 @@ impl Instrument {
             | Instrument::ToyPiano
             | Instrument::Rhodes
             | Instrument::Wurlitzer
+            | Instrument::PhaserRhodes
+            | Instrument::WahClav
             | Instrument::FmPiano => Category::Keys,
             Instrument::Organ
             | Instrument::ChurchOrgan
             | Instrument::RockOrgan
+            | Instrument::LeslieOrgan
             | Instrument::Accordion => Category::Organs,
             Instrument::SynthLead
             | Instrument::SquareLead
             | Instrument::SuperSaw
             | Instrument::PwmLead
-            | Instrument::SyncLead => Category::Leads,
+            | Instrument::SyncLead
+            | Instrument::ShredGuitar
+            | Instrument::MoogLead
+            | Instrument::VocoderLead
+            | Instrument::Theremin
+            | Instrument::AnalogArp => Category::Leads,
             Instrument::SynthBass
             | Instrument::SubBass
             | Instrument::AcidBass
             | Instrument::Bass808
             | Instrument::ElectricBass
             | Instrument::ReeseBass
-            | Instrument::WobbleBass => Category::Basses,
+            | Instrument::WobbleBass
+            | Instrument::OctaveFuzzBass
+            | Instrument::SlapBass
+            | Instrument::ChorusBass => Category::Basses,
             Instrument::Pluck
             | Instrument::Guitar
             | Instrument::Harp
@@ -340,12 +432,18 @@ impl Instrument {
             | Instrument::SynthPluck
             | Instrument::Banjo
             | Instrument::Kalimba
+            | Instrument::FuzzGuitar
+            | Instrument::PhaserGuitar
             | Instrument::Koto => Category::Plucked,
             Instrument::Strings
             | Instrument::WarmPad
             | Instrument::Choir
             | Instrument::GlassPad
-            | Instrument::AnalogPad => Category::Pads,
+            | Instrument::AnalogPad
+            | Instrument::JunoPad
+            | Instrument::StringMachine
+            | Instrument::MellotronStrings
+            | Instrument::ReversePad => Category::Pads,
             Instrument::Bell
             | Instrument::Marimba
             | Instrument::MusicBox
@@ -357,11 +455,14 @@ impl Instrument {
             | Instrument::Flute
             | Instrument::Trumpet
             | Instrument::Saxophone
+            | Instrument::MellotronFlute
+            | Instrument::ObBrass
             | Instrument::Clarinet => Category::Brass,
             Instrument::DrumKit
             | Instrument::Kit808
             | Instrument::TrapKit
             | Instrument::ReggaetonKit
+            | Instrument::LinnDrumKit
             | Instrument::LatinPerc => Category::Drums,
         }
     }
@@ -397,6 +498,7 @@ impl Instrument {
             | Instrument::Kit808
             | Instrument::TrapKit
             | Instrument::ReggaetonKit
+            | Instrument::LinnDrumKit
             | Instrument::LatinPerc => 0.0,
             Instrument::Bass808 => 18.0,
             Instrument::ElectricBass => 22.0,
@@ -428,6 +530,26 @@ impl Instrument {
             Instrument::Trumpet => 14.0,
             Instrument::Saxophone => 14.0,
             Instrument::Clarinet => 16.0,
+            // --- psychedelic / Minneapolis ---
+            Instrument::PhaserRhodes => 10.0,
+            Instrument::WahClav => 22.0,
+            Instrument::LeslieOrgan => 35.0,
+            Instrument::JunoPad => 2.8,
+            Instrument::StringMachine => 3.2,
+            Instrument::MellotronStrings => 3.0,
+            Instrument::ReversePad => 3.5,
+            Instrument::MellotronFlute => 9.0,
+            Instrument::ObBrass => 11.0,
+            Instrument::FuzzGuitar => 14.0,
+            Instrument::PhaserGuitar => 16.0,
+            Instrument::ShredGuitar => 12.0,
+            Instrument::MoogLead => 12.0,
+            Instrument::VocoderLead => 10.0,
+            Instrument::Theremin => 8.0,
+            Instrument::AnalogArp => 18.0,
+            Instrument::OctaveFuzzBass => 20.0,
+            Instrument::SlapBass => 18.0,
+            Instrument::ChorusBass => 20.0,
         }
     }
 }
@@ -814,11 +936,11 @@ impl Voice {
                 }
             }
 
-            Instrument::TrapKit | Instrument::ReggaetonKit => {
-                let style = if self.inst == Instrument::TrapKit {
-                    crate::drums_urban::Style::Trap
-                } else {
-                    crate::drums_urban::Style::Reggaeton
+            Instrument::TrapKit | Instrument::ReggaetonKit | Instrument::LinnDrumKit => {
+                let style = match self.inst {
+                    Instrument::TrapKit => crate::drums_urban::Style::Trap,
+                    Instrument::LinnDrumKit => crate::drums_urban::Style::Linn,
+                    _ => crate::drums_urban::Style::Reggaeton,
                 };
                 match crate::drums_urban::hit(style, self.key, t, dt, &mut self.rng, &mut self.st) {
                     Some(x) => (x, 0.0005, 0.6),
@@ -880,6 +1002,37 @@ impl Voice {
                 &mut self.lp,
                 &mut self.lp2,
                 &mut self.rng,
+            ),
+
+            // ------------------------------------------------ Psych / Minneapolis voices (see psych_voices.rs)
+            Instrument::PhaserRhodes
+            | Instrument::WahClav
+            | Instrument::LeslieOrgan
+            | Instrument::JunoPad
+            | Instrument::StringMachine
+            | Instrument::MellotronStrings
+            | Instrument::ReversePad
+            | Instrument::MellotronFlute
+            | Instrument::ObBrass
+            | Instrument::FuzzGuitar
+            | Instrument::PhaserGuitar
+            | Instrument::ShredGuitar
+            | Instrument::MoogLead
+            | Instrument::VocoderLead
+            | Instrument::Theremin
+            | Instrument::AnalogArp
+            | Instrument::OctaveFuzzBass
+            | Instrument::SlapBass
+            | Instrument::ChorusBass => crate::psych_voices::voice(
+                self.inst,
+                f,
+                t,
+                dt,
+                &mut self.ph,
+                &mut self.lp,
+                &mut self.lp2,
+                &mut self.rng,
+                &mut self.st,
             ),
         };
         let mut g = (t / attack).min(1.0) * self.vel * level;
